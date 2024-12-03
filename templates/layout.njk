@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Time</title>
+    <link rel="stylesheet" href="/styles.compiled.css">
+    <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+    <script src="https://unpkg.com/hyperscript.org@0.9.13"></script>
+    <style>
+        .htmx-request .htmx-indicator {
+            display: flex !important;
+        }
+        .htmx-request .htmx-indicator-inverse {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen">
+        <header class="bg-white shadow">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-between items-center py-6">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Invoice Time</h1>
+                        <p class="text-sm text-gray-500">a project by test double</p>
+                    </div>
+                    <a href="/invoices/add" class="inline-block bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">
+                        Add New Invoice
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <div class="bg-gray-100 border-gray-200 border-b border-t">
+            <div class="container mx-auto px-4">
+                <nav class="py-3 text-sm" aria-label="Breadcrumb">
+                    {% block breadcrumbs %}
+                    <ol id="breadcrumbs" class="flex items-center space-x-2">
+                        <li>
+                            <a href="/" class="text-gray-500 hover:text-gray-700">Home</a>
+                        </li>
+                        <li class="text-gray-400">/</li>
+                        <li class="text-gray-700">Invoices</li>
+                    </ol>
+                    {% endblock %}
+                </nav>
+            </div>
+        </div>
+
+        {% block content %}
+        <main class="container mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row gap-8">
+                <div id="invoice-list" class="w-full md:w-1/5">
+                    {% block invoice_list %}{% endblock %}
+                </div>
+
+                <div id="invoice-detail" class="w-full md:w-4/5">
+                    {% if invoice %}
+                        {% block invoice_detail %}{% endblock %}
+                    {% else %}
+                        <div class="text-gray-500">
+                            Select an invoice to view details
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+        {% endblock %}
+    </div>
+</body>
+</html>

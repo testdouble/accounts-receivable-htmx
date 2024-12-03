@@ -1,0 +1,15 @@
+{
+  "name": "accounts-receivable-htmx-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:record": "playwright codegen http://localhost:8000",
+    "test:e2e:debug": "PWDEBUG=1 playwright test --headed",
+    "postinstall": "npx playwright install --with-deps"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.1"
+  }
+}

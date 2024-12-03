@@ -1,0 +1,14 @@
+{
+  "tasks": {
+    "dev": "deno task dev:server & deno task dev:css",
+    "dev:server": "deno run --allow-net --allow-read --allow-env --watch main.ts",
+    "dev:css": "./tailwindcss -i ./styles.css -o ./styles.compiled.css --watch",
+    "test": "deno test --allow-net --allow-read --allow-env"
+  },
+  "imports": {
+    "@oak/oak": "jsr:@oak/oak@^17.1.3",
+    "@std/async": "jsr:@std/async@^1.0.9",
+    "nunjucks": "npm:nunjucks@3.2.4",
+    "@std/path": "jsr:@std/path@^0.218.2"
+  }
+}

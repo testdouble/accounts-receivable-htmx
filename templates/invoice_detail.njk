@@ -1,0 +1,27 @@
+{% if full_page_reload %}
+    {% extends "layout.njk" %}
+
+    {% block breadcrumbs %}
+        {% set crumbs = [invoice.id] %}
+        {% include "_breadcrumbs.njk" %}
+    {% endblock %}
+
+    {% block invoice_list %}
+        {% include "_invoice_list.njk" %}
+    {% endblock %}
+
+    {% block invoice_detail %}
+        {% include "_invoice_detail.njk" %}
+    {% endblock %}
+{% else %}
+    <div id="breadcrumbs" hx-swap-oob="true">
+        {% set crumbs = [invoice.id] %}
+        {% include "_breadcrumbs.njk" %}
+    </div>
+
+    <ul id="invoice-list-items" hx-swap-oob="true">
+        {% include "_invoice_list.njk" %}
+    </ul>
+
+    {% include "_invoice_detail.njk" %}
+{% endif %}
