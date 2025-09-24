@@ -37,23 +37,30 @@ Runs the end-to-end tests using [Playwright](https://playwright.dev).<br>
 
 ## Project Todos
 
-Please perform your work as though you were delivering it to a paying client and
-deploying it into production. We care more about the quality of your solution
-than necessarily how far you get.
+Please perform your work as though you were delivering it to a paying client and deploying it into production. We care more about the quality of your solution than necessarily how far you get.
 
 > [!NOTE]
 >
 > If you receive alternative instructions from a Test Double Agent for this project, then stick to what they said.
 
-Complete the following tasks:
+## Feature Work: Invoice Currency Conversion
 
-<details>
-<summary>1: Compute Total</summary>
+Our customer would like to convert the invoices show page dollar values into different currencies. For example, when a user selects yen from the currency dropdown in user preferences and saves it, the invoice details page should display all amounts in yen with proper formatting.
 
-Use the price and quantity in the payload to calculate the invoice total.
-Currently invoice total is static to $1,000,000 for all invoices.
+We have found and forked a currency conversion service here: `src/services/currencyApi.ts`
 
-Example below:
+**Notes:**
+- The currency conversion service is unreliable and fails frequently - you cannot modify this service
+- Yen does not use decimals and the yen sign postfixes the amount (eg 1000 ¥)
+- We should respond with a notification if the currency service is down and render the page in USD.
+
+**Product Owner Notes:**
+
+- You will need to implement a way to compute the totals for the invoice, these values are currently hardcoded.
+- The invoice page is used once a month to generate an invoice and we should always use the current exchange rate as it changes frequently.
+
+Example below (user has selected EUR as preferred currency):
+
 ```
 +-------------------------------------------------------------------------------+
 | Invoice Time                                                                  |
@@ -72,224 +79,21 @@ Example below:
 | |            |  | Projects                                                  | |
 | |            |  | +-------------------------------------------------------+ | |
 | |            |  | | Name          Description         Price    Qty  Total | | |
-| |            |  | | Video Software Subscription...    $140      1   $140  | | |
-| |            |  | | Heroku        Monthly server...   $280      1   $280  | | |
+| |            |  | | Video Software Subscription...    €128      1   €128  | | |
+| |            |  | | Heroku        Monthly server...   €256      1   €256  | | |
 | |            |  | +-------------------------------------------------------+ | |
 | |            |  |                                                           | |
 | |            |  | Services                                                  | |
 | |            |  | +-------------------------------------------------------+ | |
 | |            |  | | Name              Description     Price    Qty  Total | | |
-| |            |  | | Software Dev.     Refactor...     $150      8   $1200 | | |
-| |            |  | | Software Dev.     Extract...      $150     12   $1800 | | |
-| |            |  | | Software Dev.     Deploy...       $150      9   $1350 | | |
+| |            |  | | Software Dev.     Refactor...     €137      8   €1096 | | |
+| |            |  | | Software Dev.     Extract...      €137     12   €1644 | | |
+| |            |  | | Software Dev.     Deploy...       €137      9   €1233 | | |
 | |            |  | +-------------------------------------------------------+ | |
 | |            |  |                                                           | |
-| |            |  | Total: $1,000,000                                         | |
+| |            |  | Total: €4,357                                             | |
 | |            |  |                                                           | |
 | +------------+  +-----------------------------------------------------------+ |
 |                                                                               |
 +-------------------------------------------------------------------------------+
 ```
-</details>
-
-<details>
-<summary>2: Compute Invoice Discount</summary>
-
-Use the `discount_percent` in the payload to discount the line item.
-
-Show the previous amount, the new amount and the amount discounted.
-Total will also need to be recalculated to account for the discount.
-
-Example below:
-```
-+-------------------------------------------------------------------------------+
-| Invoice Time                                                                  |
-| a project by test double                                   [Add New Invoice]  |
-+-------------------------------------------------------------------------------+
-| Home / Invoices / 6ba7b810-9dad-11d1-80b4-00c04fd430c8                        |
-+-------------------------------------------------------------------------------+
-|                                                                               |
-| +------------+  +-----------------------------------------------------------+ |
-| | CircleCi   |  |                   New Relic Invoice                       | |
-| |            |  |                                                           | |
-| | New Relic  |  | Attn: Matan Matan@new-relic.com                           | |
-| |            |  | Due Date: 10/20/2020                                      | |
-| |            |  | Notes: Send weekly invoices.                              | |
-| |            |  |                                                           | |
-| |            |  | Projects                                                  | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  | | Name          Description         Price    Qty  Total | | |
-| |            |  | | Video Software Subscription...    $140      1   $140  | | |
-| |            |  | |   Previous Amount: $140                               | | |
-| |            |  | |   Discount (10%): -$14                                | | |
-| |            |  | |   New Amount: $126                                    | | |
-| |            |  | | Heroku        Monthly server...   $280      1   $280  | | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  |                                                           | |
-| |            |  | Services                                                  | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  | | Name              Description     Price    Qty  Total | | |
-| |            |  | | Software Dev.     Refactor...     $150      8   $1200 | | |
-| |            |  | | Software Dev.     Extract...      $150     12   $1800 | | |
-| |            |  | | Software Dev.     Deploy...       $150      9   $1350 | | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  |                                                           | |
-| |            |  | Total: $4,756                                             | |
-| |            |  |                                                           | |
-| +------------+  +-----------------------------------------------------------+ |
-|                                                                               |
-+-------------------------------------------------------------------------------+
-```
-
-</details>
-
-<details>
-<summary>3: Add an "Invoice Complete" button</summary>
-
-Add a button to the invoice to mark it as either complete or incomplete.
-
-If the invoice is "complete" the button should show "Mark as incomplete" and if the invoice is "incomplete" the button should show "Mark as complete."
-
-Example below:
-
-```
-+-------------------------------------------------------------------------------+
-| Invoice Time                                                                  |
-| a project by test double                                   [Add New Invoice]  |
-+-------------------------------------------------------------------------------+
-| Home / Invoices / 6ba7b810-9dad-11d1-80b4-00c04fd430c8                        |
-+-------------------------------------------------------------------------------+
-|                                                                               |
-| +------------+  +-----------------------------------------------------------+ |
-| | CircleCi   |  |                   New Relic Invoice                       | |
-| |            |  |                                                           | |
-| | New Relic  |  | Attn: Matan Matan@new-relic.com                           | |
-| |            |  | Due Date: 10/20/2020                                      | |
-| |            |  | Notes: Send weekly invoices.                              | |
-| |            |  |                                                           | |
-| |            |  | [Mark as Complete] [Mark as Incomplete]                   | |
-| |            |  |                                                           | |
-| |            |  | Projects                                                  | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  | | Name          Description         Price    Qty  Total | | |
-| |            |  | | Video Software Subscription...    $140      1   $140  | | |
-| |            |  | | Heroku        Monthly server...   $280      1   $280  | | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  |                                                           | |
-| |            |  | Services                                                  | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  | | Name              Description     Price    Qty  Total | | |
-| |            |  | | Software Dev.     Refactor...     $150      8   $1200 | | |
-| |            |  | | Software Dev.     Extract...      $150     12   $1800 | | |
-| |            |  | | Software Dev.     Deploy...       $150      9   $1350 | | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  |                                                           | |
-| |            |  | Total: $4,770                                             | |
-| |            |  |                                                           | |
-| +------------+  +-----------------------------------------------------------+ |
-|                                                                               |
-+-------------------------------------------------------------------------------+
-```
-
-</details>
-
-<details>
-<summary>4: Show Incomplete Count</summary>
-
-Add a count of the number of invoices marked incomplete in the side navigation.
-
-Example below:
-
-```
-+-------------------------------------------------------------------------------+
-| Invoice Time                                                                  |
-| a project by test double                                   [Add New Invoice]  |
-+-------------------------------------------------------------------------------+
-| Home / Invoices / 6ba7b810-9dad-11d1-80b4-00c04fd430c8                        |
-+-------------------------------------------------------------------------------+
-|                                                                               |
-| +------------+  +-----------------------------------------------------------+ |
-| | CircleCi   |  |                   New Relic Invoice                       | |
-| |            |  |                                                           | |
-| | New Relic  |  | Attn: Matan Matan@new-relic.com                           | |
-| | (2 pending)|  | Due Date: 10/20/2020                                      | |
-| |            |  | Notes: Send weekly invoices.                              | |
-| |            |  |                                                           | |
-| |            |  | [Mark as Complete]                                        | |
-| |            |  |                                                           | |
-| |            |  | Projects                                                  | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  | | Name          Description         Price    Qty  Total | | |
-| |            |  | | Video Software Subscription...    $140      1   $140  | | |
-| |            |  | | Heroku        Monthly server...   $280      1   $280  | | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  |                                                           | |
-| |            |  | Services                                                  | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  | | Name              Description     Price    Qty  Total | | |
-| |            |  | | Software Dev.     Refactor...     $150      8   $1200 | | |
-| |            |  | | Software Dev.     Extract...      $150     12   $1800 | | |
-| |            |  | | Software Dev.     Deploy...       $150      9   $1350 | | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  |                                                           | |
-| |            |  | Total: $4,770                                             | |
-| |            |  |                                                           | |
-| +------------+  +-----------------------------------------------------------+ |
-|                                                                               |
-+-------------------------------------------------------------------------------+
-```
-
-</details>
-
-<details>
-<summary>5: Add Invoice States</summary>
-
-The business has come back and asked that we add an additional state to the invoices. Now, instead of just "complete" or "incomplete", we need to mark invoices as: "Open", "Paid", or "Closed".
-
-And the sidebar should be changed to "# Open" instead of "# Incomplete".
-
-Example below:
-
-```
-+-------------------------------------------------------------------------------+
-| Invoice Time                                                                  |
-| a project by test double                                   [Add New Invoice]  |
-+-------------------------------------------------------------------------------+
-| Home / Invoices / 6ba7b810-9dad-11d1-80b4-00c04fd430c8                        |
-+-------------------------------------------------------------------------------+
-|                                                                               |
-| +------------+  +-----------------------------------------------------------+ |
-| | CircleCi   |  |                   New Relic Invoice                       | |
-| |            |  |                                                           | |
-| | New Relic  |  | Attn: Matan Matan@new-relic.com                           | |
-| | (2 open)   |  | Due Date: 10/20/2020                                      | |
-| |            |  | Notes: Send weekly invoices.                              | |
-| |            |  |                                                           | |
-| |            |  | Status: [Open ▼]                                          | |
-| |            |  |         • Open                                            | |
-| |            |  |         • Paid                                            | |
-| |            |  |         • Closed                                          | |
-| |            |  |                                                           | |
-| |            |  | Projects                                                  | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  | | Name          Description         Price    Qty  Total | | |
-| |            |  | | Video Software Subscription...    $140      1   $140  | | |
-| |            |  | | Heroku        Monthly server...   $280      1   $280  | | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  |                                                           | |
-| |            |  | Services                                                  | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  | | Name              Description     Price    Qty  Total | | |
-| |            |  | | Software Dev.     Refactor...     $150      8   $1200 | | |
-| |            |  | | Software Dev.     Extract...      $150     12   $1800 | | |
-| |            |  | | Software Dev.     Deploy...       $150      9   $1350 | | |
-| |            |  | +-------------------------------------------------------+ | |
-| |            |  |                                                           | |
-| |            |  | Total: $4,770                                             | |
-| |            |  |                                                           | |
-| +------------+  +-----------------------------------------------------------+ |
-|                                                                               |
-+-------------------------------------------------------------------------------+
-```
-
-</details>
